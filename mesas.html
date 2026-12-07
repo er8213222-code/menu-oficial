@@ -21,9 +21,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 </head>
 <body>
 <main class="stage" id="stage" aria-label="Recorrido virtual de El Taconazo">
-  <video id="player" autoplay muted playsinline preload="auto">
-    <source src="WA_1796632502692.mp4" type="video/mp4">
-  </video>
+  <video id="player" autoplay muted loop playsinline preload="auto" src="WA_1796632502692.mp4"></video>
+  <button id="enterBtn" onclick="entrarTaconazo()">ENTRAR AL TACONAZO</button>
   <button class="table-button" style="left:65.5%;top:81%" aria-label="Mesa 1" onclick="elegirMesa(1)">1</button>
   <button class="table-button" style="left:76.7%;top:46%" aria-label="Mesa 2" onclick="elegirMesa(2)">2</button>
   <button class="table-button" style="left:31%;top:55%" aria-label="Mesa 3" onclick="elegirMesa(3)">3</button>
