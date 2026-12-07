@@ -22,7 +22,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <body>
 <main class="stage" id="stage" aria-label="Recorrido virtual de El Taconazo">
   <video id="player" autoplay muted playsinline preload="auto">
-    <source src="VID-20261206-WA0000.mp4" type="video/mp4">
+    <source src="WA_1796632502692.mp4" type="video/mp4">
   </video>
   <button class="table-button" style="left:65.5%;top:81%" aria-label="Mesa 1" onclick="elegirMesa(1)">1</button>
   <button class="table-button" style="left:76.7%;top:46%" aria-label="Mesa 2" onclick="elegirMesa(2)">2</button>
@@ -46,7 +46,7 @@ const mesas={
   5:{video:"WA_1796632671252.mp4",menuAt:6},
   6:{video:"WA_1796632693085.mp4",menuAt:7}
 };
-let modo="entrada";
+let modo="principal";
 let mesaElegida=null;
 let congelado=false;
 function congelarEntrada(){
@@ -62,7 +62,14 @@ player.addEventListener("timeupdate",()=>{
   if(modo==="mesa"&&mesaElegida&&player.currentTime>=mesas[mesaElegida].menuAt)mostrarMenu();
 });
 player.addEventListener("ended",()=>{
-  if(modo==="entrada")congelarEntrada();
+  if(modo==="principal"){
+    modo="entrada";
+    hint.textContent="Entrando a El Taconazo…";
+    player.src="VID-20261206-WA0000.mp4";
+    player.load();
+    const intento=player.play();
+    if(intento&&intento.catch)intento.catch(()=>{hint.textContent="Toca la pantalla para continuar con la entrada";});
+  }else if(modo==="entrada")congelarEntrada();
   else if(modo==="mesa")mostrarMenu();
 });
 player.addEventListener("error",()=>{hint.textContent="No se pudo cargar el video. Revisa tu conexión.";});
