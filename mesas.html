@@ -37,12 +37,14 @@ const stage=document.getElementById("stage");
 const hint=document.getElementById("hint");
 const MOMENTO_MESAS=8;
 entrada.addEventListener("timeupdate",()=>{
-  if(entrada.currentTime>=MOMENTO_MESAS){
-    entrada.pause();
-    entrada.currentTime=MOMENTO_MESAS;
+  if(entrada.currentTime>=MOMENTO_MESAS && !stage.classList.contains("show-tables")){
     stage.classList.add("show-tables");
     hint.textContent="Selecciona tu mesa para abrir el menú";
   }
+});
+entrada.addEventListener("ended",()=>{
+  entrada.pause();
+  hint.textContent="Selecciona tu mesa para abrir el menú";
 });
 entrada.addEventListener("error",()=>{
   hint.textContent="No se pudo cargar el video de entrada";
