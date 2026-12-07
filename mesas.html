@@ -14,49 +14,77 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage.show-tables .table-button{opacity:1;visibility:visible;pointer-events:auto}
 .table-button:active{transform:translate(-50%,-50%) scale(.94)}
 .table-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#menuBtn{position:absolute;z-index:5;left:50%;bottom:7%;transform:translateX(-50%);display:none;border:2px solid #ffd52a;border-radius:7px;background:rgba(0,0,0,.82);color:#ffd52a;padding:13px 22px;font-size:clamp(15px,2.2vw,22px);font-weight:900;letter-spacing:1px;cursor:pointer;white-space:nowrap}
+.stage.show-menu #menuBtn{display:block}
 .hint{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
 </style>
 </head>
 <body>
-<main class="stage" id="stage" aria-label="Selecciona una mesa para abrir el menú">
-  <video id="entrada" autoplay muted playsinline preload="auto">
+<main class="stage" id="stage" aria-label="Recorrido virtual de El Taconazo">
+  <video id="player" autoplay muted playsinline preload="auto">
     <source src="VID-20261206-WA0000.mp4" type="video/mp4">
   </video>
-  <button class="table-button" style="left:65.5%;top:81%" aria-label="Mesa 1" onclick="abrirMenu()">1</button>
-  <button class="table-button" style="left:76.7%;top:46%" aria-label="Mesa 2" onclick="abrirMenu()">2</button>
-  <button class="table-button" style="left:31%;top:55%" aria-label="Mesa 3" onclick="abrirMenu()">3</button>
-  <button class="table-button" style="left:46.6%;top:52%" aria-label="Mesa 4" onclick="abrirMenu()">4</button>
-  <button class="table-button" style="left:57%;top:35%" aria-label="Mesa 5" onclick="abrirMenu()">5</button>
-  <button class="table-button" style="left:38%;top:35%" aria-label="Mesa 6" onclick="abrirMenu()">6</button>
+  <button class="table-button" style="left:65.5%;top:81%" aria-label="Mesa 1" onclick="elegirMesa(1)">1</button>
+  <button class="table-button" style="left:76.7%;top:46%" aria-label="Mesa 2" onclick="elegirMesa(2)">2</button>
+  <button class="table-button" style="left:31%;top:55%" aria-label="Mesa 3" onclick="elegirMesa(3)">3</button>
+  <button class="table-button" style="left:46.6%;top:52%" aria-label="Mesa 4" onclick="elegirMesa(4)">4</button>
+  <button class="table-button" style="left:57%;top:35%" aria-label="Mesa 5" onclick="elegirMesa(5)">5</button>
+  <button class="table-button" style="left:38%;top:35%" aria-label="Mesa 6" onclick="elegirMesa(6)">6</button>
+  <button id="menuBtn" onclick="abrirMenu()">ABRIR MENÚ</button>
 </main>
 <div class="hint" id="hint">Conoce nuestro restaurante…</div>
 <script>
-const entrada=document.getElementById("entrada");
+const player=document.getElementById("player");
 const stage=document.getElementById("stage");
 const hint=document.getElementById("hint");
 const MOMENTO_MESAS=13;
+const mesas={
+  1:{video:"WA_1796632546838.mp4",menuAt:4},
+  2:{video:"WA_1796632588573.mp4",menuAt:6},
+  3:{video:"WA_1796632613134.mp4",menuAt:6},
+  4:{video:"WA_1796632639178.mp4",menuAt:5},
+  5:{video:"WA_1796632671252.mp4",menuAt:6},
+  6:{video:"WA_1796632693085.mp4",menuAt:7}
+};
+let modo="entrada";
+let mesaElegida=null;
 let congelado=false;
-function congelarEnOcho(){
-  if(congelado)return;
+function congelarEntrada(){
+  if(congelado||modo!=="entrada")return;
   congelado=true;
-  entrada.pause();
-  try{entrada.currentTime=MOMENTO_MESAS;}catch(e){}
+  player.pause();
+  try{player.currentTime=MOMENTO_MESAS;}catch(e){}
   stage.classList.add("show-tables");
-  hint.textContent="Selecciona tu mesa para abrir el menú";
+  hint.textContent="Selecciona tu mesa para comenzar el recorrido";
 }
-entrada.addEventListener("timeupdate",()=>{
-  if(entrada.currentTime>=MOMENTO_MESAS)congelarEnOcho();
+player.addEventListener("timeupdate",()=>{
+  if(modo==="entrada"&&player.currentTime>=MOMENTO_MESAS)congelarEntrada();
+  if(modo==="mesa"&&mesaElegida&&player.currentTime>=mesas[mesaElegida].menuAt)mostrarMenu();
 });
-entrada.addEventListener("seeked",()=>{
-  if(congelado){stage.classList.add("show-tables");}
+player.addEventListener("ended",()=>{
+  if(modo==="entrada")congelarEntrada();
+  else if(modo==="mesa")mostrarMenu();
 });
-entrada.addEventListener("ended",()=>{
-  if(!congelado)congelarEnOcho();
-});
-entrada.addEventListener("error",()=>{
-  hint.textContent="No se pudo cargar el video de entrada";
-});
-function abrirMenu(){window.location.href="oficial.html#menu"}
+player.addEventListener("error",()=>{hint.textContent="No se pudo cargar el video. Revisa tu conexión.";});
+function elegirMesa(numero){
+  if(modo!=="entrada")return;
+  modo="mesa";
+  mesaElegida=numero;
+  stage.classList.remove("show-tables","show-menu");
+  hint.textContent="Recorrido hacia la mesa "+numero+"…";
+  player.pause();
+  player.src=mesas[numero].video;
+  player.load();
+  const intento=player.play();
+  if(intento&&intento.catch)intento.catch(()=>{hint.textContent="Toca la pantalla para reproducir el recorrido de la mesa "+numero;});
+}
+function mostrarMenu(){
+  if(modo!=="mesa"||stage.classList.contains("show-menu"))return;
+  player.pause();
+  stage.classList.add("show-menu");
+  hint.textContent="Ya estás en tu mesa";
+}
+function abrirMenu(){window.location.href="oficial.html#menu";}
 </script>
 </body>
 </html>
