@@ -14,7 +14,11 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage.show-tables .table-button{opacity:1;visibility:visible;pointer-events:auto}
 .table-button:active{transform:translate(-50%,-50%) scale(.94)}
 .table-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-#enterBtn{position:absolute;z-index:5;left:50%;bottom:9%;transform:translateX(-50%);border:2px solid #ffd52a;border-radius:7px;background:rgba(0,0,0,.78);color:#ffd52a;padding:14px 24px;font-size:clamp(15px,2.4vw,23px);font-weight:900;letter-spacing:1px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 18px rgba(0,0,0,.55)}\n.stage:not(.principal) #enterBtn{display:none}\n#menuBtn{position:absolute;z-index:5;left:50%;bottom:7%;transform:translateX(-50%);display:none;border:2px solid #ffd52a;border-radius:7px;background:rgba(0,0,0,.82);color:#ffd52a;padding:13px 22px;font-size:clamp(15px,2.2vw,22px);font-weight:900;letter-spacing:1px;cursor:pointer;white-space:nowrap}
+#enterBtn{position:absolute;z-index:5;left:50%;bottom:9%;transform:translateX(-50%);border:2px solid #ffd52a;border-radius:7px;background:rgba(0,0,0,.78);color:#ffd52a;padding:14px 24px;font-size:clamp(15px,2.4vw,23px);font-weight:900;letter-spacing:1px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 18px rgba(0,0,0,.55)}
+.stage:not(.principal) #enterBtn{display:none}
+#backBtn{position:absolute;z-index:6;top:10px;left:10px;display:none;border:1px solid rgba(255,213,42,.8);border-radius:5px;background:rgba(0,0,0,.65);color:#ffd52a;padding:5px 9px;font-size:11px;font-weight:700;letter-spacing:.3px;cursor:pointer;opacity:.85}
+.stage.show-back #backBtn{display:block}
+#menuBtn{position:absolute;z-index:5;left:50%;bottom:7%;transform:translateX(-50%);display:none;border:2px solid #ffd52a;border-radius:7px;background:rgba(0,0,0,.82);color:#ffd52a;padding:13px 22px;font-size:clamp(15px,2.2vw,22px);font-weight:900;letter-spacing:1px;cursor:pointer;white-space:nowrap}
 .stage.show-menu #menuBtn{display:block}
 .hint{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
 </style>
@@ -23,6 +27,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 <main class="stage" id="stage" aria-label="Recorrido virtual de El Taconazo">
   <video id="player" autoplay muted loop playsinline preload="auto" src="WA_1796632502692.mp4"></video>
   <button id="enterBtn" onclick="entrarTaconazo()">ENTRAR AL TACONAZO</button>
+  <button id="backBtn" onclick="volverAElegirMesa()">‹ VOLVER</button>
   <button class="table-button" style="left:65.5%;top:81%" aria-label="Mesa 1" onclick="elegirMesa(1)">1</button>
   <button class="table-button" style="left:76.7%;top:46%" aria-label="Mesa 2" onclick="elegirMesa(2)">2</button>
   <button class="table-button" style="left:31%;top:55%" aria-label="Mesa 3" onclick="elegirMesa(3)">3</button>
@@ -45,7 +50,8 @@ const mesas={
   5:{video:"WA_1796632671252.mp4",menuAt:6},
   6:{video:"WA_1796632693085.mp4",menuAt:7}
 };
-let modo="principal";\nstage.classList.add("principal");
+let modo="principal";
+stage.classList.add("principal");
 let mesaElegida=null;
 let congelado=false;
 function congelarEntrada(){
@@ -60,12 +66,30 @@ player.addEventListener("timeupdate",()=>{
   if(modo==="entrada"&&player.currentTime>=MOMENTO_MESAS)congelarEntrada();
   if(modo==="mesa"&&mesaElegida&&player.currentTime>=mesas[mesaElegida].menuAt)mostrarMenu();
 });
-player.addEventListener("ended",()=>{\n  if(modo==="entrada")congelarEntrada();\n  else if(modo==="mesa")mostrarMenu();\n});\nfunction entrarTaconazo(){\n  if(modo!=="principal")return;\n  modo="entrada";\n  stage.classList.remove("principal");\n  hint.style.display="block";\n  hint.textContent="Entrando a El Taconazo…";\n  player.pause();\n  player.loop=false;\n  player.src="VID-20261206-WA0000.mp4";\n  player.load();\n  const intento=player.play();\n  if(intento&&intento.catch)intento.catch(()=>{hint.textContent="Toca para reproducir la entrada";});\n}\nplayer.addEventListener("error",()=>{hint.textContent="No se pudo cargar el video. Revisa tu conexión.";});
+player.addEventListener("ended",()=>{
+  if(modo==="entrada")congelarEntrada();
+  else if(modo==="mesa")mostrarMenu();
+});
+function entrarTaconazo(){
+  if(modo!=="principal")return;
+  modo="entrada";
+  stage.classList.remove("principal");
+  hint.style.display="block";
+  hint.textContent="Entrando a El Taconazo…";
+  player.pause();
+  player.loop=false;
+  player.src="VID-20261206-WA0000.mp4";
+  player.load();
+  const intento=player.play();
+  if(intento&&intento.catch)intento.catch(()=>{hint.textContent="Toca para reproducir la entrada";});
+}
+player.addEventListener("error",()=>{hint.textContent="No se pudo cargar el video. Revisa tu conexión.";});
 function elegirMesa(numero){
   if(modo!=="entrada")return;
   modo="mesa";
   mesaElegida=numero;
   stage.classList.remove("show-tables","show-menu");
+  stage.classList.add("show-back");
   hint.textContent="Recorrido hacia la mesa "+numero+"…";
   player.pause();
   player.src=mesas[numero].video;
@@ -78,6 +102,24 @@ function mostrarMenu(){
   player.pause();
   stage.classList.add("show-menu");
   hint.textContent="Ya estás en tu mesa";
+}
+function volverAElegirMesa(){
+  if(modo!=="mesa")return;
+  modo="entrada";
+  mesaElegida=null;
+  congelado=true;
+  stage.classList.remove("show-back","show-menu");
+  stage.classList.add("show-tables");
+  hint.textContent="Selecciona tu mesa para comenzar el recorrido";
+  player.pause();
+  player.loop=false;
+  player.src="VID-20261206-WA0000.mp4";
+  player.load();
+  player.addEventListener("loadedmetadata",function regresarAlFotograma(){
+    player.removeEventListener("loadedmetadata",regresarAlFotograma);
+    player.currentTime=MOMENTO_MESAS;
+    player.pause();
+  });
 }
 function abrirMenu(){window.location.href="oficial.html#menu";}
 </script>
