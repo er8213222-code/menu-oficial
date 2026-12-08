@@ -1141,6 +1141,10 @@ body {
      AUDIO
 ========================= -->
 
+<audio id="tourMusic" preload="auto" loop>
+    <source src="Luis%20R%20Conriquez%2C%20Joel%20De%20La%20P%2C%20Los%20Dareyes%20De%20La%20Sierra%2C%20Kevin%20AMF%20-%20Feliz%20Navidad%20HDSPM.mp3" type="audio/mpeg">
+</audio>
+
 <audio
     id="menuAudio"
     preload="auto"
@@ -1174,12 +1178,26 @@ const tourTables={
 };
 let tourMode="principal",tourSelected=null,tourFrozen=false;
 setTimeout(()=>{if(tourMode==="principal")document.getElementById("tourEnter").style.display="block";},4000);
+const tourMusic=document.getElementById("tourMusic");
+let tourMusicFade=null;
 function tourEnter(){
  if(tourMode!=="principal")return;
  document.getElementById("tourEnter").style.display="none";
  tourMode="entrada";tourHint.style.display="block";tourHint.textContent="Entrando a El Taconazo…";
+ tourMusic.volume=1;
+ const musicPlay=tourMusic.play();if(musicPlay&&musicPlay.catch)musicPlay.catch(()=>{});
  tourPlayer.pause();tourPlayer.loop=false;tourPlayer.src="VID-20261206-WA0000.mp4";tourPlayer.load();
  const p=tourPlayer.play();if(p&&p.catch)p.catch(()=>tourHint.textContent="No se pudo iniciar el video de entrada.");
+}
+function tourFadeMusic(){
+ if(tourMusicFade)clearInterval(tourMusicFade);
+ const startVolume=tourMusic.volume;
+ const steps=30;let step=0;
+ tourMusicFade=setInterval(()=>{
+  step++;
+  tourMusic.volume=Math.max(0,startVolume*(1-step/steps));
+  if(step>=steps){clearInterval(tourMusicFade);tourMusicFade=null;tourMusic.pause();tourMusic.currentTime=0;tourMusic.volume=1;}
+ },100);
 }
 function tourFreeze(){
  if(tourFrozen||tourMode!=="entrada")return;
@@ -1209,6 +1227,7 @@ function tourBack(){
  tourPlayer.addEventListener("loadedmetadata",function tourReturnFrame(){tourPlayer.removeEventListener("loadedmetadata",tourReturnFrame);tourPlayer.currentTime=tourMoment;tourPlayer.pause();});
 }
 function tourOpenMenu(){
+ tourFadeMusic();
  tourPlayer.pause();tourStage.style.display="none";tourHint.style.display="none";
  document.querySelector(".content").style.visibility="visible";
  window.scrollTo({top:0,behavior:"instant"});
