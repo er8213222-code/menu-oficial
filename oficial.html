@@ -1175,6 +1175,7 @@ const tourTables={
 let tourMode="principal",tourSelected=null,tourFrozen=false;
 function tourEnter(){
  if(tourMode!=="principal")return;
+ document.getElementById("tourEnter").style.display="none";
  tourMode="entrada";tourHint.style.display="block";tourHint.textContent="Entrando a El Taconazo…";
  tourPlayer.pause();tourPlayer.loop=false;tourPlayer.src="VID-20261206-WA0000.mp4";tourPlayer.load();
  const p=tourPlayer.play();if(p&&p.catch)p.catch(()=>tourHint.textContent="No se pudo iniciar el video de entrada.");
