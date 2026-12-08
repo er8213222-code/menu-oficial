@@ -396,7 +396,7 @@ body {
 .tour-table{position:absolute;z-index:2;transform:translate(-50%,-50%);width:clamp(29px,4.1vw,44px);aspect-ratio:1;border:2.5px solid #ffd52a;clip-path:polygon(25% 0,75% 0,75% 6%,88% 6%,88% 12%,94% 12%,94% 25%,100% 25%,100% 75%,94% 75%,94% 88%,88% 88%,88% 94%,75% 94%,75% 100%,25% 100%,25% 94%,12% 94%,12% 88%,6% 88%,6% 75%,0 75%,0 25%,6% 25%,6% 12%,12% 12%,12% 6%,25% 6%);background:rgba(237,48,37,.78);color:#080808;font-size:clamp(17px,2.6vw,27px);font-weight:900;line-height:1;opacity:0;visibility:hidden;pointer-events:none;cursor:pointer}
 #tourFrame.show-tables .tour-table{opacity:1;visibility:visible;pointer-events:auto}
 #tourEnter,#tourBack,#tourOpen{position:absolute;z-index:5;border:2px solid #ffd52a;border-radius:7px;background:rgba(0,0,0,.88);color:#ffd52a;font-weight:900;cursor:pointer}
-#tourEnter{left:50%;bottom:8%;transform:translateX(-50%);padding:14px 24px;font-size:clamp(15px,2.4vw,23px);white-space:nowrap}
+#tourEnter{display:none;left:50%;bottom:8%;transform:translateX(-50%);padding:14px 24px;font-size:clamp(15px,2.4vw,23px);white-space:nowrap}
 #tourBack{display:none;top:10px;left:10px;padding:5px 9px;font-size:11px}
 #tourFrame.show-back #tourBack{display:block}
 #tourOpen{display:none;left:50%;bottom:7%;transform:translateX(-50%);padding:13px 22px;font-size:clamp(15px,2.2vw,22px);white-space:nowrap}
@@ -1173,6 +1173,7 @@ const tourTables={
   6:{video:"WA_1796632693085.mp4",menuAt:7}
 };
 let tourMode="principal",tourSelected=null,tourFrozen=false;
+setTimeout(()=>{if(tourMode==="principal")document.getElementById("tourEnter").style.display="block";},4000);
 function tourEnter(){
  if(tourMode!=="principal")return;
  document.getElementById("tourEnter").style.display="none";
