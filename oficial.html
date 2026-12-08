@@ -387,12 +387,46 @@ body {
 
 }
 
+
+/* RECORRIDO VIRTUAL INTEGRADO EN LA MISMA URL */
+.content{visibility:hidden}
+#tourStage{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;overflow:hidden}
+#tourFrame{position:relative;width:min(100vw,177.778vh);aspect-ratio:16/9;max-height:100dvh;background:#000;overflow:hidden}
+#tourPlayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tour-table{position:absolute;z-index:2;transform:translate(-50%,-50%);width:clamp(29px,4.1vw,44px);aspect-ratio:1;border:2.5px solid #ffd52a;clip-path:polygon(25% 0,75% 0,75% 6%,88% 6%,88% 12%,94% 12%,94% 25%,100% 25%,100% 75%,94% 75%,94% 88%,88% 88%,88% 94%,75% 94%,75% 100%,25% 100%,25% 94%,12% 94%,12% 88%,6% 88%,6% 75%,0 75%,0 25%,6% 25%,6% 12%,12% 12%,12% 6%,25% 6%);background:rgba(237,48,37,.78);color:#080808;font-size:clamp(17px,2.6vw,27px);font-weight:900;line-height:1;opacity:0;visibility:hidden;pointer-events:none;cursor:pointer}
+#tourFrame.show-tables .tour-table{opacity:1;visibility:visible;pointer-events:auto}
+#tourEnter,#tourBack,#tourOpen{position:absolute;z-index:5;border:2px solid #ffd52a;border-radius:7px;background:rgba(0,0,0,.88);color:#ffd52a;font-weight:900;cursor:pointer}
+#tourEnter{left:50%;bottom:8%;transform:translateX(-50%);padding:14px 24px;font-size:clamp(15px,2.4vw,23px);white-space:nowrap}
+#tourBack{display:none;top:10px;left:10px;padding:5px 9px;font-size:11px}
+#tourFrame.show-back #tourBack{display:block}
+#tourOpen{display:none;left:50%;bottom:7%;transform:translateX(-50%);padding:13px 22px;font-size:clamp(15px,2.2vw,22px);white-space:nowrap}
+#tourFrame.show-open #tourOpen{display:block}
+#tourHint{position:fixed;z-index:51;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none;display:none}
+@media(max-width:600px){#tourFrame{width:100vw;aspect-ratio:16/9;max-height:none}}
+
 </style>
 
 </head>
 
 
 <body>
+
+<div id="tourStage" aria-label="Recorrido virtual de El Taconazo">
+ <main id="tourFrame">
+  <video id="tourPlayer" autoplay muted loop playsinline preload="auto" src="WA_1796632502692.mp4"></video>
+  <button id="tourEnter" onclick="tourEnter()">ENTRAR AL TACONAZO</button>
+  <button id="tourBack" onclick="tourBack()">‹ VOLVER</button>
+  <button class="tour-table" style="left:65.5%;top:81%" onclick="tourChoose(1)" aria-label="Mesa 1">1</button>
+  <button class="tour-table" style="left:76.7%;top:46%" onclick="tourChoose(2)" aria-label="Mesa 2">2</button>
+  <button class="tour-table" style="left:31%;top:55%" onclick="tourChoose(3)" aria-label="Mesa 3">3</button>
+  <button class="tour-table" style="left:46.6%;top:52%" onclick="tourChoose(4)" aria-label="Mesa 4">4</button>
+  <button class="tour-table" style="left:57%;top:35%" onclick="tourChoose(5)" aria-label="Mesa 5">5</button>
+  <button class="tour-table" style="left:38%;top:35%" onclick="tourChoose(6)" aria-label="Mesa 6">6</button>
+  <button id="tourOpen" onclick="tourOpenMenu()">ABRIR MENÚ</button>
+ </main>
+</div>
+<div id="tourHint"></div>
+
 
 
 <!-- =========================
@@ -1123,6 +1157,60 @@ body {
 ========================= -->
 
 <script>
+
+
+const tourPlayer=document.getElementById("tourPlayer");
+const tourFrame=document.getElementById("tourFrame");
+const tourHint=document.getElementById("tourHint");
+const tourStage=document.getElementById("tourStage");
+const tourMoment=13;
+const tourTables={
+  1:{video:"WA_1796632546838.mp4",menuAt:4},
+  2:{video:"WA_1796632588573.mp4",menuAt:6},
+  3:{video:"WA_1796632613134.mp4",menuAt:6},
+  4:{video:"WA_1796632639178.mp4",menuAt:5},
+  5:{video:"WA_1796632671252.mp4",menuAt:6},
+  6:{video:"WA_1796632693085.mp4",menuAt:7}
+};
+let tourMode="principal",tourSelected=null,tourFrozen=false;
+function tourEnter(){
+ if(tourMode!=="principal")return;
+ tourMode="entrada";tourHint.style.display="block";tourHint.textContent="Entrando a El Taconazo…";
+ tourPlayer.pause();tourPlayer.loop=false;tourPlayer.src="VID-20261206-WA0000.mp4";tourPlayer.load();
+ const p=tourPlayer.play();if(p&&p.catch)p.catch(()=>tourHint.textContent="No se pudo iniciar el video de entrada.");
+}
+function tourFreeze(){
+ if(tourFrozen||tourMode!=="entrada")return;
+ tourFrozen=true;tourPlayer.pause();tourPlayer.currentTime=tourMoment;
+ tourFrame.classList.add("show-tables");tourHint.textContent="Selecciona tu mesa para comenzar el recorrido";
+}
+tourPlayer.addEventListener("timeupdate",()=>{
+ if(tourMode==="entrada"&&tourPlayer.currentTime>=tourMoment)tourFreeze();
+ if(tourMode==="mesa"&&tourSelected&&tourPlayer.currentTime>=tourTables[tourSelected].menuAt)tourShowOpen();
+});
+tourPlayer.addEventListener("ended",()=>{if(tourMode==="entrada")tourFreeze();else if(tourMode==="mesa")tourShowOpen();});
+function tourChoose(n){
+ if(tourMode!=="entrada")return;
+ tourMode="mesa";tourSelected=n;tourFrame.classList.remove("show-tables","show-open");tourFrame.classList.add("show-back");
+ tourHint.textContent="Recorrido hacia la mesa "+n+"…";tourPlayer.pause();tourPlayer.src=tourTables[n].video;tourPlayer.load();
+ const p=tourPlayer.play();if(p&&p.catch)p.catch(()=>tourHint.textContent="No se pudo iniciar el recorrido.");
+}
+function tourShowOpen(){
+ if(tourMode!=="mesa"||tourFrame.classList.contains("show-open"))return;
+ tourPlayer.pause();tourFrame.classList.add("show-open");tourHint.textContent="Ya estás en tu mesa";
+}
+function tourBack(){
+ if(tourMode!=="mesa")return;
+ tourMode="entrada";tourSelected=null;tourFrozen=true;tourFrame.classList.remove("show-back","show-open");tourFrame.classList.add("show-tables");
+ tourHint.textContent="Selecciona tu mesa para comenzar el recorrido";
+ tourPlayer.pause();tourPlayer.loop=false;tourPlayer.src="VID-20261206-WA0000.mp4";tourPlayer.load();
+ tourPlayer.addEventListener("loadedmetadata",function tourReturnFrame(){tourPlayer.removeEventListener("loadedmetadata",tourReturnFrame);tourPlayer.currentTime=tourMoment;tourPlayer.pause();});
+}
+function tourOpenMenu(){
+ tourPlayer.pause();tourStage.style.display="none";tourHint.style.display="none";
+ document.querySelector(".content").style.visibility="visible";
+ window.scrollTo({top:0,behavior:"instant"});
+}
 
 function abrirMenu() {
 
