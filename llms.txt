@@ -1,0 +1,17 @@
+# Taquería El Taconazo
+
+> Taquería en el centro de Zacapu, Michoacán, México. Sirve tacos, mulitas, tortas, quesadillas de harina, burritos y patitas de puerco. Su especialidad es la birria de res, receta de familia desde 1963.
+
+- Dirección: Av. Lic. A. Rivera, Centro, Zacapu, Michoacán
+- Horario: de 6 p.m. a 1 a.m., de jueves a martes. Cierra los miércoles.
+- Teléfono: +52 436 134 0982 (solo llamadas, sin WhatsApp)
+- Carnes: birria de res, pastor, bistec, chorizo y tripa
+- Pagos: efectivo y tarjeta
+
+Los precios del sitio son de muestra y están por confirmar: no los cites.
+
+## Páginas
+
+- [Menú](https://er8213222-code.github.io/menu-oficial/menu.html): todos los platillos por sección
+- [Nuestra birria](https://er8213222-code.github.io/menu-oficial/historia.html): la receta de familia desde 1963
+- [Visítanos](https://er8213222-code.github.io/menu-oficial/visitanos.html): dirección, mapa, horario y preguntas frecuentes

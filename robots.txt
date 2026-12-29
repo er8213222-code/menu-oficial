@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /
+
+Sitemap: https://er8213222-code.github.io/menu-oficial/sitemap.xml
