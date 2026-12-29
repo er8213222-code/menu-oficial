@@ -55,16 +55,22 @@
   const f = $('.pide-form');
   if (f) {
     const Q = { tacos: ['Un taco de', 'Taco'], mulitas: ['Una mulita de', 'Mulita'], tortas: ['Una torta de', 'Torta'], quesadillas: ['Una quesadilla de', 'Quesadilla'], burritos: ['Un burrito de', 'Burrito'] };
-    const P = Object.fromEntries($$('.riel a').map(a => [a.hash.slice(1), +$('.b-pre', a).textContent.replace(/\D/g, '')]));
+    const P = { tacos: 17, mulitas: 24, tortas: 45, quesadillas: 40, burritos: 37 };
+    const precioActual = () => {
+      const q = f.que.value, c = f.carne.value.toLowerCase();
+      const normal = { tacos: 17, mulitas: 24, tortas: 45, quesadillas: 40, burritos: 37 };
+      const tripa = { tacos: 18, mulitas: 26, tortas: 50, quesadillas: 45, burritos: 39 };
+      return (c === 'tripa' ? tripa : normal)[q];
+    };
     const pon = (el, t) => { if (el.textContent === t) return; el.textContent = t; el.classList.remove('cambia'); void el.offsetWidth; el.classList.add('cambia'); };
     const cambia = () => {
       const q = f.que.value, c = f.carne.value.toLowerCase();
-      pon($('.f1', f), Q[q][0]); pon($('.f2', f), c); $('.pide-pre', f).textContent = P[q];
+      pon($('.f1', f), Q[q][0]); pon($('.f2', f), c); $('.pide-pre', f).textContent = precioActual();
       const nuevo = $(`.pide-foto [data-de="${q}"]`), va = $('.pide-foto .va');
       if (nuevo !== va) { $$('.pide-foto .fue').forEach(x => x.classList.remove('fue')); va.classList.replace('va', 'fue'); void nuevo.offsetWidth; nuevo.classList.add('va'); }
     };
     f.onchange = cambia; cambia();
-    f.onsubmit = e => { e.preventDefault(); mete(`${Q[f.que.value][1]} de ${f.carne.value.toLowerCase()}`, P[f.que.value]); };
+    f.onsubmit = e => { e.preventDefault(); mete(`${Q[f.que.value][1]} de ${f.carne.value.toLowerCase()}`, precioActual()); };
   }
 
   /* ---------- riel que se jala con el mouse ---------- */
